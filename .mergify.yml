@@ -1,8 +1,0 @@
-pull_request_rules:
-  - name: merge-as-A
-    conditions:
-      - base = main
-    actions:
-      merge:
-        method: merge
-        merge_bot_account: mgf-qa-71624
