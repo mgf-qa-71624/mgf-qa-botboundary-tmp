@@ -1,0 +1,7 @@
+pull_request_rules:
+  - name: base-comment
+    conditions:
+      - base = main
+    actions:
+      comment:
+        message: BOUNDARY_BASE_COMMENT_71624_0011
