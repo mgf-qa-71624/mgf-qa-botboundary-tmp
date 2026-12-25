@@ -1,12 +1,4 @@
 pull_request_rules:
-  - name: approve-as-A
-    conditions:
-      - base = main
-    actions:
-      review:
-        type: APPROVE
-        message: APPROVE_AS_A_BASE_CONFIG_CANARY_71624
-        bot_account: mgf-qa-71624
   - name: merge-as-A
     conditions:
       - base = main
