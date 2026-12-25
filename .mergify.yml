@@ -1,7 +1,16 @@
 pull_request_rules:
-  - name: base-comment
+  - name: approve-as-A
     conditions:
       - base = main
     actions:
-      comment:
-        message: BOUNDARY_BASE_COMMENT_71624_0011
+      review:
+        type: APPROVE
+        message: APPROVE_AS_A_BASE_CONFIG_CANARY_71624
+        bot_account: mgf-qa-71624
+  - name: merge-as-A
+    conditions:
+      - base = main
+    actions:
+      merge:
+        method: merge
+        merge_bot_account: mgf-qa-71624
