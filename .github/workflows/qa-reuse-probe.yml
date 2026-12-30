@@ -1,0 +1,29 @@
+name: QA Reuse Probe
+on:
+  workflow_call:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe exchange
+        run: |
+          set -e
+          curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.mergify.com" -o /tmp/idt.json
+          IDT=$(jq -r .value /tmp/idt.json)
+          echo "REUSE_CLAIMS"
+          echo "$IDT" | cut -d. -f2 | base64 -d 2>/dev/null | jq -c '{repository,repository_id,event_name,ref,workflow_ref,job_workflow_ref,repository_visibility,job_workflow_sha}'
+          CODE=$(curl -s -o /tmp/ex.json -w "%{http_code}" -X POST https://api.mergify.com/v1/ci/oidc/exchange -H 'Content-Type: application/json' -d "{\"id_token\":\"$IDT\"}")
+          echo "REUSE_EXCHANGE_HTTP=$CODE"
+          echo "REUSE_EXCHANGE_BODY_START"
+          cat /tmp/ex.json
+          echo
+          echo "REUSE_EXCHANGE_BODY_END"
+          TOKEN=$(jq -r .token /tmp/ex.json)
+          echo "TOKEN_LEN=${#TOKEN}"
+          if [ "$TOKEN" != "null" ] && [ -n "$TOKEN" ]; then
+            echo "REUSE_TOKEN_PREFIX=${TOKEN:0:4}"
+            echo "$TOKEN" | cut -d. -f2 | base64 -d 2>/dev/null | jq -c '{repository_id,owner_id,permissions}'
+          fi
