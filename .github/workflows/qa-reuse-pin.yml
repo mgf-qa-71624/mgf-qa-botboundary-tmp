@@ -1,0 +1,17 @@
+name: QA Reuse Pin
+on:
+  workflow_call:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          set -e
+          IDT=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.mergify.com" | jq -r .value)
+          code=$(curl -s -o /tmp/ex -w "%{http_code}" -X POST https://api.mergify.com/v1/ci/oidc/exchange -H 'Content-Type: application/json' -d "{\"id_token\":\"$IDT\"}")
+          echo "REUSE_PROBE_STATUS=$code"
+          jq 'del(.token)' /tmp/ex 2>/dev/null | head -c 400 || head -c 400 /tmp/ex
